@@ -30,7 +30,17 @@ You need Git and [Bun](https://bun.sh/). There's nothing to install from this re
 | A new dependency | The lockfile diff and a decision on any relevant [OSV-Scanner](https://github.com/google/osv-scanner) findings. |
 | A change to config or CI | A [Gitleaks](https://github.com/gitleaks/gitleaks) result covering the release and a look at which secrets the job can read. |
 
-The script checks whether Gitleaks and OSV-Scanner are on your PATH. You run the scans separately. I keep the reports private and put a reference beside each answer. If a check matters and I can't point to a result for this build, it stays open.
+## What stops a release
+
+The review sheet gives me questions. When I'm ready to ship, I run a separate check against the commit I'm about to deploy.
+
+```sh
+bun run scripts/gate.ts ../my-app ../private/evidence.json
+```
+
+It runs Gitleaks and OSV-Scanner offline and checks that I have evidence for the preview, permissions, tenant isolation, static analysis and rollback. A missing scanner, an open blocker or a report for yesterday's commit gives me a nonzero exit code.
+
+The gate trusts whoever filled in the evidence file. I still have to read the test that says invoice 102 stayed out. [Set up the gate](gate.md) before wiring it into a deployment.
 
 ## What I ask the agent
 

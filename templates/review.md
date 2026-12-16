@@ -15,6 +15,8 @@ Describe the new behavior and who should have access. Identify anything that mus
 | --- | --- | --- | --- |
 | Preview matches the candidate and uses the intended services | Unknown | | |
 | Each role can do only what the change allows | Unknown | | |
+| Each workspace can access only its own rows and permitted fields | Unknown | | |
+| Static analysis findings for this commit have been reviewed | Unknown | | |
 | The release has been checked for exposed secrets | Unknown | | |
 | Relevant dependency alerts have been reviewed | Unknown | | |
 | The previous version can be restored safely | Unknown | | |
