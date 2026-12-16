@@ -1,0 +1,26 @@
+# Only the public toolkit belongs here. Keep completed reviews elsewhere.
+*
+!/.gitignore
+!/README.md
+!/AGENTS.md
+!/CLAUDE.md
+!/templates/
+!/templates/scope.md
+!/templates/review.md
+!/templates/finding.md
+!/scripts/
+!/scripts/review.ts
+!/scripts/review.test.ts
+!/.agents/
+!/.agents/skills/
+!/.agents/skills/release-scope/
+!/.agents/skills/release-scope/SKILL.md
+!/.agents/skills/preprod-review/
+!/.agents/skills/preprod-review/SKILL.md
+!/.agents/skills/review-finding/
+!/.agents/skills/review-finding/SKILL.md
+!/.claude/
+!/.claude/skills/
+!/.claude/skills/release-scope
+!/.claude/skills/preprod-review
+!/.claude/skills/review-finding
