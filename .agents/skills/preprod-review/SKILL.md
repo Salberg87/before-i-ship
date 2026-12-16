@@ -11,4 +11,6 @@ Read [the review rules](../../../AGENTS.md). Start with the supplied sheet or th
 4. Mark each check passed, failed, unknown or out of scope. Explain exclusions. A check with no matching evidence stays unknown.
 5. Report blockers first. For each, state who can resolve it and the smallest piece of evidence still needed. Use a [finding](../../../templates/finding.md) for confirmed problems.
 
+When the owner supplies a [gate decision](../../../gate.md), match its full commit to the candidate. Report each blocker. Keep missing evidence unknown and leave the human decision to the owner. Never turn a passing toolkit test into evidence for the application.
+
 Do not run application code, contact services or approve the release.

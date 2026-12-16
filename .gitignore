@@ -24,3 +24,10 @@
 !/.claude/skills/release-scope
 !/.claude/skills/preprod-review
 !/.claude/skills/review-finding
+!/.github/
+!/.github/workflows/
+!/.github/workflows/checks.yml
+!/scripts/gate.ts
+!/scripts/gate.test.ts
+!/templates/evidence.json
+!/gate.md

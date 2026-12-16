@@ -1,0 +1,11 @@
+{
+  "commit": "",
+  "openBlockers": [],
+  "checks": {
+    "preview": { "status": "unknown", "ref": "" },
+    "authorization": { "status": "unknown", "ref": "" },
+    "tenantIsolation": { "status": "unknown", "ref": "" },
+    "staticAnalysis": { "status": "unknown", "ref": "" },
+    "rollback": { "status": "unknown", "ref": "" }
+  }
+}
