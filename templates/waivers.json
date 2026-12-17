@@ -1,0 +1,9 @@
+{
+  "waivers": [
+    {
+      "id": "gitleaks:<fingerprint from --explain>",
+      "reason": "Why this is safe to ship, in a sentence a reviewer can check",
+      "expires": "YYYY-MM-DD"
+    }
+  ]
+}
