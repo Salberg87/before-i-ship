@@ -38,7 +38,17 @@ The review sheet gives me questions. When I'm ready to ship, I run a separate ch
 bun run scripts/gate.ts ../my-app ../private/evidence.json
 ```
 
-It runs Gitleaks and OSV-Scanner offline and checks that I have evidence for the preview, permissions, tenant isolation, static analysis and rollback. A missing scanner, an open blocker or a report for yesterday's commit gives me a nonzero exit code.
+It runs Gitleaks and OSV-Scanner offline and checks that I have evidence for the preview, permissions, tenant isolation, static analysis and rollback. A missing scanner, an open blocker or a report for yesterday's commit gives me a nonzero exit code. In a terminal it shows me which findings and which evidence are missing. In CI it prints one line of JSON.
+
+Filling in the evidence is one command per check. GitHub can fill in the preview and the analysis jobs for the exact commit.
+
+```sh
+bun run scripts/evidence.ts init ../my-app ../private/evidence.json
+bun run scripts/evidence.ts github ../private/evidence.json me/my-app --static CodeQL
+bun run scripts/evidence.ts attest ../private/evidence.json rollback "restore-drill-12-16"
+```
+
+A false positive still needs a decision. I write it in a private waivers file with a reason and an end date, and the gate counts it without naming it.
 
 The gate trusts whoever filled in the evidence file. I still have to read the test that says invoice 102 stayed out. [Set up the gate](gate.md) before wiring it into a deployment.
 

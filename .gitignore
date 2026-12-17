@@ -31,3 +31,7 @@
 !/scripts/gate.test.ts
 !/templates/evidence.json
 !/gate.md
+!/scripts/evidence.ts
+!/scripts/evidence.test.ts
+!/templates/waivers.json
+!/scripts/render.ts
