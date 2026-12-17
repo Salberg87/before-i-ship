@@ -55,7 +55,9 @@ The authorization checks draw on [OWASP ASVS v5.0.0, chapter 8](https://github.c
 bun run scripts/gate.ts ../my-app ../private/evidence.json [--waivers ../private/waivers.json] [--explain]
 ```
 
-The command prints one JSON decision on stdout. A typical failed check looks like this, with the commit shortened here for readability.
+In a terminal, the gate prints a report: the decision, each scanner, each evidence check and the open findings with their waiver IDs. `NO_COLOR` turns off colour. In a pipe or a CI job it prints one JSON decision on stdout instead. `--json` and `--pretty` force either one. The report shows private paths and package names, so keep it out of shared logs.
+
+A typical failed check in JSON looks like this, with the commit shortened here for readability.
 
 ```json
 {"commit":"9ab12ef…","blockers":["evidence:tenantIsolation"],"waived":0,"decision":"hold"}

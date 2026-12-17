@@ -295,3 +295,56 @@ test("an unknown flag is an input error, not a pass", () => {
   successfulScans();
   expect(run(evidence(), "--skip-scans").code).toBe(2);
 });
+
+// --- Terminal report -----------------------------------------------------
+
+test("--pretty shows the decision, scans, evidence and waivable IDs, and keeps the exit code", () => {
+  successfulScans();
+  leakingScanner();
+  vulnerableScanner("GHSA-aaaa");
+  const file = join(work, "evidence.json");
+  const data = evidence();
+  data.checks.rollback = { status: "unknown", ref: "" };
+  writeFileSync(file, JSON.stringify(data));
+  const w = waivers([{ id: "gitleaks:" + fingerprint, reason: "localStorage key name", expires: soon }]);
+  const result = Bun.spawnSync(
+    [process.execPath, join(import.meta.dir, "gate.ts"), app, file, "--waivers", w, "--pretty"],
+    { env: { PATH: bin, HOME: work }, cwd: work },
+  );
+  const text = result.stdout.toString();
+  expect(result.exitCode).toBe(1);
+  expect(text).toContain("HOLD");
+  expect(text).toContain("Gitleaks     no open findings, 1 waived");
+  expect(text).toContain("OSV-Scanner  1 open finding");
+  expect(text).toContain("Evidence  ·  4/5 passed");
+  expect(text).toContain("○  rollback");
+  expect(text).toContain("osv:js-yaml@3.13.1:GHSA-aaaa");
+  expect(text).not.toContain("REDACTED");
+  expect(text).not.toContain("\x1b[");
+});
+
+test("--pretty on a clean candidate says PASS", () => {
+  successfulScans();
+  const file = join(work, "evidence.json");
+  writeFileSync(file, JSON.stringify(evidence()));
+  const result = Bun.spawnSync([process.execPath, join(import.meta.dir, "gate.ts"), app, file, "--pretty"], {
+    env: { PATH: bin, HOME: work },
+    cwd: work,
+  });
+  expect(result.exitCode).toBe(0);
+  expect(result.stdout.toString()).toContain("PASS");
+  expect(result.stdout.toString()).toContain("Evidence  ·  5/5 passed");
+});
+
+test("--json and --pretty together are an input error", () => {
+  successfulScans();
+  const file = join(work, "evidence.json");
+  writeFileSync(file, JSON.stringify(evidence()));
+  const result = Bun.spawnSync(
+    [process.execPath, join(import.meta.dir, "gate.ts"), app, file, "--json", "--pretty"],
+    { env: { PATH: bin, HOME: work }, cwd: work },
+  );
+  expect(result.exitCode).toBe(2);
+  expect(JSON.parse(result.stdout.toString()).blockers).toEqual(["input:invalid"]);
+  expect(result.stderr.toString()).toContain("Usage");
+});

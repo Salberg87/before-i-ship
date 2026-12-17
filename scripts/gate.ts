@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { relative, resolve } from "node:path";
+import { basename, relative, resolve } from "node:path";
 
 const env = {
   PATH: process.env.PATH,
@@ -351,44 +351,59 @@ function explain(report: ReturnType<typeof inspect>) {
 
 if (import.meta.main) {
   const args = Bun.argv.slice(2);
-  const flags = { explain: false, waivers: "" };
+  const flags = { explain: false, waivers: "", json: false, pretty: false };
   const positional: string[] = [];
+  const usage = "Usage: bun run scripts/gate.ts <app-repo> <evidence.json> [--waivers <file>] [--explain] [--json | --pretty]";
   try {
     for (let i = 0; i < args.length; i++) {
       if (args[i] === "--explain") flags.explain = true;
-      else if (args[i] === "--waivers" && args[i + 1])
-        flags.waivers = args[++i];
+      else if (args[i] === "--json") flags.json = true;
+      else if (args[i] === "--pretty") flags.pretty = true;
+      else if (args[i] === "--waivers" && args[i + 1]) flags.waivers = args[++i];
       else if (args[i].startsWith("--")) throw new Error("usage");
       else positional.push(args[i]);
     }
-    if (positional.length !== 2 || !positional.every(Boolean))
+    if (positional.length !== 2 || !positional.every(Boolean) || (flags.json && flags.pretty))
       throw new Error("usage");
-    const report = inspect(positional[0], positional[1], {
-      waivers: flags.waivers || undefined,
-    });
+    // A person at a terminal gets the report. Pipes and CI get one JSON line.
+    const pretty = flags.pretty || (!flags.json && process.stdout.isTTY === true);
+    const tty = process.stdout.isTTY === true;
+    const started = performance.now();
+    if (pretty && tty) process.stdout.write("  Checking …");
+    const report = inspect(positional[0], positional[1], { waivers: flags.waivers || undefined });
+    if (pretty && tty) process.stdout.write("\r" + " ".repeat(14) + "\r");
     const blocked = report.blockers.length > 0;
-    console.log(
-      JSON.stringify({
-        commit: report.commit,
-        blockers: report.blockers,
-        waived: report.waived,
-        decision: blocked ? "hold" : "pass",
-      }),
-    );
-    if (flags.explain) {
-      const text = explain(report);
-      if (text) console.error(text);
+    if (pretty) {
+      const { render } = await import("./render");
+      const branch = Bun.spawnSync(["git", "-C", resolve(positional[0]), "branch", "--show-current"], { env });
+      process.stdout.write(
+        render(report, {
+          repo: basename(realpathSync(positional[0])),
+          branch: branch.stdout.toString().trim(),
+          evidenceFile: resolve(positional[1]),
+          seconds: (performance.now() - started) / 1000,
+          width: process.stdout.columns || 80,
+          color: tty && !("NO_COLOR" in process.env) && process.env.TERM !== "dumb",
+        }),
+      );
+    } else {
+      console.log(
+        JSON.stringify({
+          commit: report.commit,
+          blockers: report.blockers,
+          waived: report.waived,
+          decision: blocked ? "hold" : "pass",
+        }),
+      );
+      if (flags.explain) {
+        const text = explain(report);
+        if (text) console.error(text);
+      }
     }
     process.exitCode = blocked ? 1 : 0;
   } catch {
-    console.log(
-      JSON.stringify({ decision: "hold", blockers: ["input:invalid"] }),
-    );
-    if (flags.explain) {
-      console.error(
-        "Usage: bun run scripts/gate.ts <app-repo> <evidence.json> [--waivers <file>] [--explain]",
-      );
-    }
+    console.log(JSON.stringify({ decision: "hold", blockers: ["input:invalid"] }));
+    if (flags.explain || flags.pretty || process.stdout.isTTY) console.error(usage);
     process.exitCode = 2;
   }
 }

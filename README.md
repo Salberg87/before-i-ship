@@ -38,7 +38,7 @@ The review sheet gives me questions. When I'm ready to ship, I run a separate ch
 bun run scripts/gate.ts ../my-app ../private/evidence.json
 ```
 
-It runs Gitleaks and OSV-Scanner offline and checks that I have evidence for the preview, permissions, tenant isolation, static analysis and rollback. A missing scanner, an open blocker or a report for yesterday's commit gives me a nonzero exit code. `--explain` tells me which findings, privately.
+It runs Gitleaks and OSV-Scanner offline and checks that I have evidence for the preview, permissions, tenant isolation, static analysis and rollback. A missing scanner, an open blocker or a report for yesterday's commit gives me a nonzero exit code. In a terminal it shows me which findings and which evidence are missing. In CI it prints one line of JSON.
 
 Filling in the evidence is one command per check. GitHub can fill in the preview and the analysis jobs for the exact commit.
 

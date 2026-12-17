@@ -34,3 +34,4 @@
 !/scripts/evidence.ts
 !/scripts/evidence.test.ts
 !/templates/waivers.json
+!/scripts/render.ts
